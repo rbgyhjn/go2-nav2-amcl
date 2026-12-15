@@ -12,6 +12,7 @@
 - Shell：`setup_groups.sh` 与 `attach_pids.sh` 通过 `bash -n`；`setup_groups.sh --dry-run` 输出三个组的预期操作，未触碰 cgroup。
 - JSON：`task_policy.json`、`run_manifest_TEMPLATE.json` 与 PPT 验证回执均通过解析。
 - CSV：`experiment_records_TEMPLATE.csv` 表头精确为 `组别,指标,均值,P95,样本数,备注`，共 28 行待实测记录。
+- Git：审计基线 1 次提交，首次集成新增 8 个主题提交；初赛数量门槛已满足，本状态刷新提交与后续进展继续累加，决赛前仍需形成真实新增提交。
 - 技术方案书：`technical_proposal_draft_v0.1.pdf` 为 A4、8 页；逐页渲染检查未见文字裁切、重叠或表格越界。
 - PPT：`AIOS_PPT_draft_v0.1.pptx` 为 12 页；Artifact Tool 包完整性、12 页布局/字体/讲者备注检查与首次导入均通过，12 张预览均已检查并修复重叠问题。
 - PPT 伴生 PDF：`AIOS_PPT_draft_v0.1.pdf` 为 12 页、16:9，由最终预览生成并抽页复核。
@@ -28,9 +29,9 @@
 ## 交付文件 SHA-256
 
 ```text
-FB55827E224E9E633B9E03679BB9368EBD22BE21E54C7090A844E6E4C29102F9  output/technical_proposal_draft_v0.1.pdf
-F5C72EA953420246D3A4A235DBBFB0FDAA810608338A32F28E37EA34D826E3AC  output/AIOS_PPT_draft_v0.1.pptx
-0532BE8088C59425B9FF8304B30C242614FD4957950ED4421DFAE2ACFC2C461F  output/AIOS_PPT_draft_v0.1.pdf
+E82AA33C84AE1A41E35BCC6B80B574916F943FCFFE9A7B63241E89EA93749CA3  output/technical_proposal_draft_v0.1.pdf
+CF5384BA86B78482C71560B566A3BB3AC03A990D4C42DE4C4B35D25DBF89B8B9  output/AIOS_PPT_draft_v0.1.pptx
+CBF752194464A2AF68D8758DBCACCFE305E047DA6F8E9BBC2AC3B31CF4D3659F  output/AIOS_PPT_draft_v0.1.pdf
 ```
 
 正式实验完成后，应替换“待实测”内容并重新生成文档，同时更新本文件中的散列。

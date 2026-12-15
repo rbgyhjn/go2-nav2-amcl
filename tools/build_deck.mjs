@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const WORKSPACE = path.resolve("submission");
+const WORKSPACE = path.resolve(".");
 const RUNTIME_NODE_MODULES =
   "C:/Users/ThinkPad/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules";
 const RUNTIME_PYTHON =
@@ -473,7 +473,7 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
   });
   text(slide, {
     name: "Status text",
-    value: "候选骨架 · 离线测试通过 · 真机待验证",
+    value: "已合入 fork · 离线测试通过 · 真机待验证",
     x: 107,
     y: 418,
     w: 342,
@@ -645,29 +645,29 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
     number: 2,
     kicker: "01 / 事实边界",
     title: "先把已实现、待实现与待实测分开",
-    subtitle: "公开仓库的文件差异只能证明导航集成与调参，不能单独证明 proj4 的系统层贡献",
+    subtitle: "审计基线的差异证明导航集成，fork 新增的 8 个提交承载系统层候选实现与材料",
     notes: {
       cues: [
-        "依次说明公开仓库仅 1 次提交、没有系统层代码和定量结果。",
-        "明确系统层候选骨架已编写，但没有进入公开基线，也没有真机数据。",
+        "说明审计基线只有 1 次提交，本 fork 已新增 8 个主题提交，初赛提交数量门槛已满足。",
+        "明确系统层候选骨架已合入，但还没有真机数据，且决赛前仍需在初赛基线后新增至少 4 次真实提交。",
       ],
       sources: ["核验依据：provenance/FILE_DIFF_EVIDENCE.md；docs/08_证据与待办核验.md。"],
     },
   });
-  topStat(slide, { name: "facts", x: 64, y: 184, w: 270, label: "公开仓库提交历史", value: "1 次提交", color: C.red });
+  topStat(slide, { name: "facts", x: 64, y: 184, w: 270, label: "fork 总提交数（含审计基线）", value: "9+ 次", color: C.forest });
   topStat(slide, { name: "upstream", x: 354, y: 184, w: 270, label: "与上游逐字节一致的 src 文件", value: "173 / 176", color: C.forest });
   topStat(slide, { name: "delta", x: 644, y: 184, w: 270, label: "同名修改的源码文件", value: "3 个", color: C.amber });
-  topStat(slide, { name: "system", x: 934, y: 184, w: 282, label: "公开基线的调度/探针代码", value: "0 项", color: C.red });
+  topStat(slide, { name: "system", x: 934, y: 184, w: 282, label: "真机调度与延迟实验结果", value: "0 项", color: C.red });
 
   rect(slide, { name: "Fact panel", x: 64, y: 302, w: 552, h: 324, fill: C.white, line: C.line, radius: 6 });
-  text(slide, { name: "Fact panel heading", value: "可由文件与配置核验", x: 88, y: 326, w: 480, h: 28, size: "17pt", color: C.forestDeep, bold: true, lineSpacing: 1 });
+  text(slide, { name: "Fact panel heading", value: "fork 中可复核的内容", x: 88, y: 326, w: 480, h: 28, size: "17pt", color: C.forestDeep, bold: true, lineSpacing: 1 });
   bullets(slide, {
     name: "Fact bullets",
     items: [
-      "3 个改动文件：Nav2 参数、launch 接入、地图安装配置",
-      "新增示例地图与工程复现文档",
-      "控制标称 15 Hz、平滑配置 20 Hz、局部代价地图 5 Hz/2 Hz",
-      "真机闭环为仓库作者书面记录，尚缺可回追日志与视频",
+      "新增 8 个提交覆盖系统层、实验、文档与导出材料",
+      "cgroup、调度、探针与降级骨架已入库，25 项离线测试通过",
+      "原有 3 个改动文件、参数与地图仍归导航集成",
+      "真机闭环为书面记录，尚缺日志、视频与时间戳",
     ],
     x: 88,
     y: 370,
@@ -682,9 +682,9 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
   bullets(slide, {
     name: "Gap bullets",
     items: [
-      "候选代码合入真实仓库并完成 Linux 目标机验证",
+      "完成 Linux 目标机 cgroup、线程映射与调度验证",
       "补真机日志、视频、CSV 与文件 SHA-256",
-      "达到初赛 ≥8 次、决赛 ≥4 次有效提交",
+      "决赛前在初赛基线后新增 ≥4 次真实提交",
       "补全 AI 交互记录并确认上游许可证状态",
     ],
     x: 674,
