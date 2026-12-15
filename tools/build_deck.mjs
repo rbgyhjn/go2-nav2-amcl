@@ -645,7 +645,7 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
     number: 2,
     kicker: "01 / 事实边界",
     title: "先把已实现、待实现与待实测分开",
-    subtitle: "审计基线的差异证明导航集成，fork 新增的 8 个提交承载系统层候选实现与材料",
+    subtitle: "审计基线的差异证明导航集成，fork 首批 8 个提交承载系统层候选实现与材料",
     notes: {
       cues: [
         "说明审计基线只有 1 次提交，本 fork 已新增 8 个主题提交，初赛提交数量门槛已满足。",
@@ -664,7 +664,7 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
   bullets(slide, {
     name: "Fact bullets",
     items: [
-      "新增 8 个提交覆盖系统层、实验、文档与导出材料",
+      "首批 8 个提交覆盖系统层、实验、文档与导出材料",
       "cgroup、调度、探针与降级骨架已入库，25 项离线测试通过",
       "原有 3 个改动文件、参数与地图仍归导航集成",
       "真机闭环为书面记录，尚缺日志、视频与时间戳",

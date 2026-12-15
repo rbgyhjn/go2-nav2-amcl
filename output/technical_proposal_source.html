@@ -265,7 +265,7 @@
 
   <main>
     <h2 id="section-1">1. 项目定位与增量声明</h2>
-<p>本作品运行于 <code>rbgyhjn/go2-nav2-amcl</code> 的审计基线，并在 <code>Chilli-qwe/go2-nav2-amcl</code> fork 上继续开发。项目在 FishPlusDragon 的 <code>unitree-go2-slam-toolbox</code> 基础上接入 Nav2 与 AMCL，并在 Go2 EDU、Ubuntu 22.04、ROS 2 Humble 上完成建图—定位—导航工程闭环的书面记录。导航不是本作品拟申请的系统层创新；Go2 驱动、SLAM Toolbox、Nav2、AMCL、DDS 与 Ubuntu 均来自公开上游，本队 launch、参数、地图和测试文档属于导航集成。审计基线仅有一次初始化提交且无系统层代码；本 fork 已新增 8 个提交并合入候选骨架与离线测试，但尚未完成目标平台验证，因此仍按“待真机验证”管理。</p>
+<p>本作品运行于 <code>rbgyhjn/go2-nav2-amcl</code> 的审计基线，并在 <code>Chilli-qwe/go2-nav2-amcl</code> fork 上继续开发。项目在 FishPlusDragon 的 <code>unitree-go2-slam-toolbox</code> 基础上接入 Nav2 与 AMCL，并在 Go2 EDU、Ubuntu 22.04、ROS 2 Humble 上完成建图—定位—导航工程闭环的书面记录。导航不是本作品拟申请的系统层创新；Go2 驱动、SLAM Toolbox、Nav2、AMCL、DDS 与 Ubuntu 均来自公开上游，本队 launch、参数、地图和测试文档属于导航集成。审计基线仅有一次初始化提交且无系统层代码；本 fork 首批新增 8 个提交并持续修订，已合入候选骨架与离线测试，但尚未完成目标平台验证，因此仍按“待真机验证”管理。</p>
 <p>本作品的增量是在 Linux 内核与 ROS 2 运行时之间构建边缘资源管控层，把 AMCL、控制、规划、DDS 与可视化从相互竞争的进程集合，转为可分类、绑定、观测和恢复的任务集合。核心链路以独立 cpuset 和线程级核验减少 CPU 争抢；必需任务允许有界延后；RViz、日志与地图保存等可机会性任务被降权或节流。探针观察真实时序，降级控制器依据连续窗口执行可逆动作。每种机制均须对应文件、PID/TID 回读和独立实验，未在目标平台验证的内容不写成已完成或有效。</p>
 <p>非本队来源与 AI 工具按“工具名称—使用环节—人工修改与验证”在方案书和 PPT 同时披露。仓库仅概括说明前期导航“大量借助 AI”，其工具名与会话须由参与者补录；本提交包的边界梳理、骨架、实验和文档起草使用 OpenAI Codex。正式采用前须经本队人工审阅、静态检查、离线测试和目标平台验证。答辩口径是：导航只是验证负载，新增贡献是操作系统层的资源分组、线程调度、延迟监测与可逆降级，并以基线对照量化其对实时链路稳定性的影响。</p>
 <h2 id="section-2">2. 问题定义</h2>
