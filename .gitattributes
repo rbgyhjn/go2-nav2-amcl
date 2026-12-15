@@ -2,3 +2,6 @@
 *.pptx binary
 *.png binary
 *.pgm binary
+*.sh text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
