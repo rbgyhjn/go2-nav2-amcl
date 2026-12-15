@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "platform_assumption": {
+    "online_cpus": 8,
+    "topology_verified": false,
+    "note": "Verify physical/performance-core numbering with lscpu -e before deployment."
+  },
+  "groups": {
+    "core": {
+      "cpus": "4-5",
+      "cpu_weight": 700,
+      "tasks": ["amcl", "controller_server", "go2_twist_bridge", "driver"]
+    },
+    "essential": {
+      "cpus": "0-3,6-7",
+      "cpu_weight": 200,
+      "tasks": ["planner_server", "local_costmap", "global_costmap"]
+    },
+    "opportunistic": {
+      "cpus": "0-3,6-7",
+      "cpu_weight": 100,
+      "tasks": ["rviz2", "map_saver_cli", "logging"]
+    }
+  },
+  "scheduler_policy": {
+    "core": [
+      {
+        "task": "amcl_callback_thread",
+        "selector": {"process_name": "amcl", "thread_name": "callback_when_instrumented"},
+        "preferred_policy": "SCHED_FIFO",
+        "priority": 20,
+        "failure_policy": "SCHED_OTHER",
+        "failure_nice": 0,
+        "status": "requires_thread_resolution"
+      },
+      {
+        "task": "controller_callback_thread",
+        "selector": {"process_name": "controller_server", "thread_name": "callback_when_instrumented"},
+        "preferred_policy": "SCHED_FIFO",
+        "priority": 10,
+        "failure_policy": "SCHED_OTHER",
+        "failure_nice": 0,
+        "status": "requires_thread_resolution"
+      }
+    ],
+    "essential": [
+      {
+        "task": "planner_server",
+        "selector": {"process_name": "planner_server"},
+        "preferred_policy": "SCHED_OTHER",
+        "priority": 0,
+        "failure_policy": "SCHED_OTHER",
+        "failure_nice": 0
+      }
+    ],
+    "opportunistic": [
+      {
+        "task": "rviz2",
+        "selector": {"process_name": "rviz2"},
+        "preferred_policy": "SCHED_OTHER",
+        "priority": 0,
+        "failure_policy": "SCHED_OTHER",
+        "failure_nice": 0
+      }
+    ]
+  },
+  "degrade": {
+    "metric": "amcl_update_interval_ms",
+    "threshold_ms": 250.0,
+    "recover_ms": 180.0,
+    "recover_windows": 3,
+    "target_group": "opportunistic",
+    "reduction_factor": 0.5,
+    "note": "Threshold values are starting hypotheses and require calibration on the real platform."
+  }
+}
