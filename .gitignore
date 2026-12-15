@@ -6,6 +6,14 @@ log/
 # Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+degrade_state.json
+
+# Generated validation artifacts
+.runtime/
+.output-build/
 
 # Editor
 .vscode/
