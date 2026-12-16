@@ -17,7 +17,7 @@
 - 技术方案书：`technical_proposal_draft_v0.1.pdf` 为 A4、8 页；逐页渲染检查未见文字裁切、重叠或表格越界。
 - PPT：`AIOS_PPT_draft_v0.1.pptx` 为 12 页；Artifact Tool 包完整性、12 页布局/字体/讲者备注检查与首次导入均通过，12 张预览均已检查并修复重叠问题。
 - PPT 伴生 PDF：`AIOS_PPT_draft_v0.1.pdf` 为 12 页、16:9，由最终预览生成并抽页复核。
-- Ubuntu CI：`.github/workflows/ci.yml` 覆盖两套单元测试、Python 编译、Shell dry-run、JSON/CSV 模板和 PDF/PPTX 结构检查；不执行 sudo、cgroup 写入或 ROS 2。
+- Ubuntu CI：`.github/workflows/ci.yml` 覆盖两套单元测试、Python 编译、Shell dry-run、JSON/CSV 模板和 PDF/PPTX 结构检查；不执行 sudo、cgroup 写入或 ROS 2。2026-12-16 的 `ubuntu-22.04` 运行 [49761071457](https://github.com/Chilli-qwe/go2-nav2-amcl/actions/runs/49761071457) 全部步骤通过。
 
 ## 尚未通过 / 尚未执行
 
