@@ -6,16 +6,18 @@
 
 ## 已通过
 
-- `system_layer/tests/`：20 项测试通过，覆盖调度策略失败回退、恢复策略验证、路径逃逸保护、AMCL 统计口径、权重缩放/恢复、写入失败重试与中断状态恢复。
+- `system_layer/tests/`：30 项测试通过，覆盖调度策略回退、路径逃逸保护、AMCL 统计口径、权重缩放/恢复、写入失败重试、中断状态恢复、Linux 预检判定、线程映射解析，以及真实控制器的多窗口触发/恢复与 dry-run 不写 cgroup。
 - `experiments/tests/`：5 项测试通过，覆盖 `cpu.stat` 解析、线性插值百分位、非数值跳过、目标姿态四元数转换与 `NavigateToPose` 离线记录。
 - Python `compileall`：`system_layer/`、`experiments/`、`tools/` 全部通过。
 - Shell：`setup_groups.sh` 与 `attach_pids.sh` 通过 `bash -n`；`setup_groups.sh --dry-run` 输出三个组的预期操作，未触碰 cgroup。
+- preflight：Windows 执行时只读返回 `exit=1` 并记录 Linux/cgroup/ROS 缺失，没有把非目标主机误报为可部署。
 - JSON：`task_policy.json`、`run_manifest_TEMPLATE.json` 与 PPT 验证回执均通过解析。
 - CSV：`experiment_records_TEMPLATE.csv` 表头精确为 `组别,指标,均值,P95,样本数,备注`，四组各 13 项、共 52 行待实测记录。
 - Git：审计基线 1 次提交，首批集成新增 8 个主题提交，随后状态刷新与可执行入口修订继续累加；初赛数量门槛已满足，决赛前仍需形成真实新增提交。
 - 技术方案书：`technical_proposal_draft_v0.1.pdf` 为 A4、8 页；逐页渲染检查未见文字裁切、重叠或表格越界。
 - PPT：`AIOS_PPT_draft_v0.1.pptx` 为 12 页；Artifact Tool 包完整性、12 页布局/字体/讲者备注检查与首次导入均通过，12 张预览均已检查并修复重叠问题。
 - PPT 伴生 PDF：`AIOS_PPT_draft_v0.1.pdf` 为 12 页、16:9，由最终预览生成并抽页复核。
+- Ubuntu CI：`.github/workflows/ci.yml` 覆盖两套单元测试、Python 编译、Shell dry-run、JSON/CSV 模板和 PDF/PPTX 结构检查；不执行 sudo、cgroup 写入或 ROS 2。
 
 ## 尚未通过 / 尚未执行
 
@@ -29,9 +31,9 @@
 ## 交付文件 SHA-256
 
 ```text
-245CEBDC146C39E6DB741CF4FE67EE3C3633A78FCE6384117814CF262CBBBB84  output/technical_proposal_draft_v0.1.pdf
-F9B3834C0E6DEE4606E644E3FC89D29EFD2AE8BECE81F8AEC31E8823DBFD0ADB  output/AIOS_PPT_draft_v0.1.pptx
-D44E44BC524467D141925E050979722571EE34FA8C085A0D29B34DE684A44D21  output/AIOS_PPT_draft_v0.1.pdf
+0E049D2B91517E007AB0A5BD3A885E668CE1B2647E57CDB86ACE46A64ECECAEF  output/technical_proposal_draft_v0.1.pdf
+7FD0ECA98A25BB6B087EBA930E6D7F3402373A18E584C9CB57C893D163FDEC40  output/AIOS_PPT_draft_v0.1.pptx
+9B8F300E206CD1AF3CB07E491CB716AE05E0262AF64A478BF0B7B8085A84F3A2  output/AIOS_PPT_draft_v0.1.pdf
 ```
 
 正式实验完成后，应替换“待实测”内容并重新生成文档，同时更新本文件中的散列。

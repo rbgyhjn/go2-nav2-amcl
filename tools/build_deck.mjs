@@ -8,7 +8,7 @@ const RUNTIME_NODE_MODULES =
 const RUNTIME_PYTHON =
   "C:/Users/ThinkPad/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe";
 const SKILL_DIR =
-  "C:/Users/ThinkPad/.codex/plugins/cache/openai-primary-runtime/presentations/26.1215.10148/skills/presentations";
+  "C:/Users/ThinkPad/.codex/plugins/cache/openai-primary-runtime/presentations/26.1215.10338/skills/presentations";
 const STAGING_DIR = path.join(WORKSPACE, ".output-build", "deck");
 const RENDER_DIR = path.join(STAGING_DIR, "renders");
 const FINAL_PPTX = path.join(WORKSPACE, "output", "AIOS_PPT_draft_v0.1.pptx");
@@ -648,7 +648,7 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
     subtitle: "审计基线的差异证明导航集成，fork 首批 8 个提交承载系统层候选实现与材料",
     notes: {
       cues: [
-        "说明审计基线只有 1 次提交，本 fork 已新增 8 个主题提交，初赛提交数量门槛已满足。",
+        "说明审计基线只有 1 次提交，本 fork 首批已新增 8 个主题提交，初赛提交数量门槛已满足。",
         "明确系统层候选骨架已合入，但还没有真机数据，且决赛前仍需在初赛基线后新增至少 4 次真实提交。",
       ],
       sources: ["核验依据：provenance/FILE_DIFF_EVIDENCE.md；docs/08_证据与待办核验.md。"],
@@ -665,7 +665,7 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
     name: "Fact bullets",
     items: [
       "首批 8 个提交覆盖系统层、实验、文档与导出材料",
-      "cgroup、调度、探针与降级骨架已入库，25 项离线测试通过",
+      "cgroup、调度、探针与降级骨架已入库，35 项离线测试通过",
       "原有 3 个改动文件、参数与地图仍归导航集成",
       "真机闭环为书面记录，尚缺日志、视频与时间戳",
     ],
@@ -814,7 +814,7 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
     widths: [245, 435, 155, 317],
     values: [
       ["赛题关键词", "本作品对应目标机制", "当前状态", "证据 / 缺口"],
-      ["资源与任务的协同调度", "cpuset 隔离、cpu.weight、显式 TID 策略、延迟探针、可逆降级", "候选骨架\n待真机验证", "system_layer/；20 项离线测试；四组对照待执行"],
+      ["资源与任务的协同调度", "cpuset 隔离、cpu.weight、显式 TID 策略、延迟探针、可逆降级", "候选骨架\n待真机验证", "system_layer/；35 项离线测试；四组对照待执行"],
       ["硬件适配", "Go2 驱动 / DDS / Nav2 闭环承载；系统层验证不破坏物理任务", "已有集成记录\n系统层待测", "上游来源说明；目标日志、视频、地图散列待归档"],
       ["轻量化推理引擎", "拟接入真实量化模型，报告精度、时延、内存与功耗", "未实现", "当前无模型；AMCL 不能替代推理；列为后续工作"],
     ],
@@ -980,7 +980,7 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
   });
   const protocol = [
     { x: 64, label: "01  预热与稳定", value: "预热 5 min\nROS 栈稳定 2 min\n静置 30 s" },
-    { x: 458, label: "02  同轮采集", value: "探针 + cpu.stat\nNavigateToPose\n失败与接管保留" },
+    { x: 458, label: "02  同轮采集", value: "preflight / thread_map\n探针 + cpu.stat + 目标\n失败与接管保留" },
     { x: 852, label: "03  重复与归档", value: "每组 ≥3 次\n地图 / 参数 SHA-256\n原始 CSV 与环境快照" },
   ];
   protocol.forEach((item, i) => {
@@ -1074,7 +1074,7 @@ function arrowLabel(slide, { name, x, y, value = "→", size = "24pt", color = C
     widths: [240, 320, 190, 402],
     values: [
       ["赛题关键词", "对应机制", "完成状态", "可出示证据"],
-      ["资源与任务\n协同调度", "cgroup v2 分组、cpuset、cpu.weight、显式 TID FIFO、探针与可逆降级", "候选骨架\n真机待测", "system_layer/；20 项离线测试；阈值配置；待补四组 CSV"],
+      ["资源与任务\n协同调度", "cgroup v2 分组、cpuset、cpu.weight、显式 TID FIFO、探针与可逆降级", "候选骨架\n真机待测", "system_layer/；35 项离线测试；阈值配置；待补四组 CSV"],
       ["硬件适配", "Go2 驱动、DDS、Nav2 / AMCL、物理目标闭环", "集成有记录\n调度层待证", "来源说明；目标日志、地图散列与视频待归档"],
       ["轻量化推理", "真实轻量模型的部署、量化、时延、内存与功耗", "未实现", "当前无模型文件与实验；不得以 AMCL 替代"],
     ],

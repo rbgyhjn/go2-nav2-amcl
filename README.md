@@ -28,13 +28,14 @@
 
 本仓库新增了面向“面向边缘智能的 AIOS 设计与优化”的候选系统层骨架，所有目标机制仍以 Linux 目标机实测为完成条件，当前不得表述为已完成真机验证：
 
-- `system_layer/`：cgroup v2 分组、CPU 权重、显式 TID 调度策略与可逆降级控制器；
+- `system_layer/`：cgroup v2 分组、CPU 权重、只读预检、线程证据映射、显式 TID 调度策略、窗口降级循环与可逆控制器；
 - `experiments/`：环境快照、`cpu.stat` 采样、延迟探针与 `NavigateToPose` 目标记录；
 - `docs/`：增量边界、系统架构、实验设计、技术方案书正文与答辩材料脚本；
 - `provenance/`：非本队来源、文件级差异证据、许可证状态与 AI 使用记录模板；
 - `output/`：待实测审阅版技术方案书 PDF、12 页 PPTX 与 PPT PDF；
 - `SUBMISSION_README.md`：赛事提交包入口与验证命令；
-- `VERIFICATION.md`：当前离线验证结果与能力边界。
+- `VERIFICATION.md`：当前离线验证结果与能力边界；
+- `.github/workflows/ci.yml`：Ubuntu 离线测试、Shell dry-run、模板与交付物结构检查。
 
 完整文件级边界见 [`provenance/FILE_DIFF_EVIDENCE.md`](provenance/FILE_DIFF_EVIDENCE.md)。正式提交前仍须完成 Linux 真机验证、实验原始数据、AI 交互记录与上游许可证确认。
 
