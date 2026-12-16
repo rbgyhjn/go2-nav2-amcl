@@ -55,8 +55,10 @@ validate_weight() {
 
 normalize_cpu_list() {
   local raw="$1"
-  local part start end cpu
+  local part start end cpu i j key found
   local -a ranges=()
+  local -a values=()
+  local -a unique=()
   if [[ -z "$raw" || ! "$raw" =~ ^[0-9,-]+$ ]]; then
     printf 'Invalid cpuset list: %q\n' "$raw" >&2
     return 1
@@ -78,9 +80,41 @@ normalize_cpu_list() {
       return 1
     fi
     for ((cpu = start; cpu <= end; cpu++)); do
-      printf '%s\n' "$cpu"
+      values+=("$cpu")
     done
-  done | sort -n -u | paste -sd, -
+  done
+
+  for cpu in "${values[@]}"; do
+    found=0
+    for i in "${unique[@]}"; do
+      if [[ "$i" == "$cpu" ]]; then
+        found=1
+        break
+      fi
+    done
+    if ((found == 0)); then
+      unique+=("$cpu")
+    fi
+  done
+
+  for ((i = 1; i < ${#unique[@]}; i++)); do
+    key="${unique[$i]}"
+    j=$((i - 1))
+    while ((j >= 0 && unique[j] > key)); do
+      unique[j + 1]="${unique[$j]}"
+      j=$((j - 1))
+    done
+    unique[j + 1]="$key"
+  done
+
+  local output=""
+  for cpu in "${unique[@]}"; do
+    if [[ -n "$output" ]]; then
+      output+=","
+    fi
+    output+="$cpu"
+  done
+  printf '%s\n' "$output"
 }
 
 write_value() {
