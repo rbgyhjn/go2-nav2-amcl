@@ -52,6 +52,7 @@ class ControlResult:
     cpu_weight_before: Optional[int]
     cpu_weight_after: Optional[int]
     message: str
+    dry_run: bool = False
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -61,6 +62,7 @@ class ControlResult:
             "cpu_weight_before": self.cpu_weight_before,
             "cpu_weight_after": self.cpu_weight_after,
             "message": self.message,
+            "dry_run": self.dry_run,
         }
 
 
@@ -256,6 +258,7 @@ class DegradeController:
                 None,
                 None,
                 "invalid observation ignored",
+                dry_run=dry_run,
             )
 
         active = bool(self.state.get("active", False))
@@ -271,6 +274,7 @@ class DegradeController:
                 current_weight,
                 current_weight,
                 f"insufficient samples: {samples} < {self.min_samples}",
+                dry_run=dry_run,
             )
 
         if p95 > self.threshold_ms:
@@ -286,6 +290,7 @@ class DegradeController:
                     current_weight,
                     current_weight,
                     "already degraded; weight is not reduced twice",
+                    dry_run=dry_run,
                 )
 
             original = current_weight
@@ -298,6 +303,7 @@ class DegradeController:
                     original,
                     reduced,
                     "weight already at minimum; no reversible reduction possible",
+                    dry_run=dry_run,
                 )
             if reduced > original:
                 return ControlResult(
@@ -307,6 +313,17 @@ class DegradeController:
                     original,
                     reduced,
                     "configured reduction_factor does not lower current weight; refusing to change",
+                    dry_run=dry_run,
+                )
+            if dry_run:
+                return ControlResult(
+                    Action.DEGRADE,
+                    False,
+                    p95,
+                    original,
+                    reduced,
+                    "dry-run: would reduce opportunistic cpu.weight; no cgroup write made",
+                    dry_run=True,
                 )
             if not dry_run:
                 previous_state = dict(self.state)
@@ -358,10 +375,21 @@ class DegradeController:
                     current_weight,
                     current_weight,
                     f"recovery hysteresis: {streak}/{self.recovery_samples}",
+                    dry_run=dry_run,
                 )
 
             original = int(self.state["original_cpu_weight"])
             original = _validate_weight(original)
+            if dry_run:
+                return ControlResult(
+                    Action.RESTORE,
+                    True,
+                    p95,
+                    current_weight,
+                    original,
+                    "dry-run: would restore opportunistic cpu.weight; no state or cgroup write made",
+                    dry_run=True,
+                )
             if not dry_run:
                 previous_phase = str(self.state.get("phase", "degraded"))
                 self.state.update(
@@ -408,6 +436,7 @@ class DegradeController:
                 current_weight,
                 current_weight,
                 "within hysteresis band; keep current state",
+                dry_run=dry_run,
             )
 
         return ControlResult(
@@ -417,6 +446,7 @@ class DegradeController:
             current_weight,
             current_weight,
             "below trigger threshold",
+            dry_run=dry_run,
         )
 
     def _complete_pending_transition(
@@ -444,6 +474,7 @@ class DegradeController:
                 current_weight,
                 reduced,
                 "completed interrupted degrade transition",
+                dry_run=dry_run,
             )
 
         if phase == "restore_pending":
@@ -466,6 +497,7 @@ class DegradeController:
                 current_weight,
                 original,
                 "completed interrupted restore transition",
+                dry_run=dry_run,
             )
 
         if phase != "degraded":

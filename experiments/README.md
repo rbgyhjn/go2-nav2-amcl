@@ -73,7 +73,7 @@ sudo python3 system_layer/scheduler/degrade_controller.py \
   --json
 ```
 
-外层脚本应把每次 stdout JSON 追加到 `degrade_events.csv`，并在启动前记录 `cpu.weight` 原值。当前控制器默认读取共享配置的 `250 ms` 触发线、`180 ms` 恢复线、连续 3 次恢复与 `0.5` 比例因子；这些值必须在 Baseline 标定后修改。
+多窗口实验使用 `system_layer/runtime/degrade_loop.py`，它会逐窗调用探针与控制器，把每次结果追加到 `degrade_events.csv`，并保存窗口报告与子进程 stdout/stderr。先加 `--dry-run` 验证采集和事件链，再移除它执行真实权重动作。当前控制器默认读取共享配置的 `250 ms` 触发线、`180 ms` 恢复线、连续 3 次恢复与 `0.5` 比例因子；这些值必须在 Baseline 标定后修改。
 
 ## 原始长表与汇总
 
