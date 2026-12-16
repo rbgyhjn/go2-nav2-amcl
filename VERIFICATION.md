@@ -11,7 +11,7 @@
 - Python `compileall`：`system_layer/`、`experiments/`、`tools/` 全部通过。
 - Shell：`setup_groups.sh` 与 `attach_pids.sh` 通过 `bash -n`；`setup_groups.sh --dry-run` 输出三个组的预期操作，未触碰 cgroup。
 - JSON：`task_policy.json`、`run_manifest_TEMPLATE.json` 与 PPT 验证回执均通过解析。
-- CSV：`experiment_records_TEMPLATE.csv` 表头精确为 `组别,指标,均值,P95,样本数,备注`，共 28 行待实测记录。
+- CSV：`experiment_records_TEMPLATE.csv` 表头精确为 `组别,指标,均值,P95,样本数,备注`，四组各 13 项、共 52 行待实测记录。
 - Git：审计基线 1 次提交，首批集成新增 8 个主题提交，随后状态刷新与可执行入口修订继续累加；初赛数量门槛已满足，决赛前仍需形成真实新增提交。
 - 技术方案书：`technical_proposal_draft_v0.1.pdf` 为 A4、8 页；逐页渲染检查未见文字裁切、重叠或表格越界。
 - PPT：`AIOS_PPT_draft_v0.1.pptx` 为 12 页；Artifact Tool 包完整性、12 页布局/字体/讲者备注检查与首次导入均通过，12 张预览均已检查并修复重叠问题。

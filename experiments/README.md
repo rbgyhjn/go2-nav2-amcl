@@ -6,7 +6,7 @@
 
 | 文件 | 用途 |
 |---|---|
-| `experiment_records_TEMPLATE.csv` | 用户要求格式的六列汇总模板，复制为 `experiment_metrics.csv` 后由真实结果填写 |
+| `experiment_records_TEMPLATE.csv` | 用户要求格式的六列汇总模板，含四组各 13 项指标；复制为 `experiment_metrics.csv` 后由真实结果填写 |
 | `run_manifest_TEMPLATE.json` | 单轮环境、地图、路线、监控文件与备注清单 |
 | `collect_environment.py` | 记录内核、OS、CPU 拓扑、cgroup、Git 版本与关键文件散列 |
 | `collect_cgroup_cpu.py` | 周期采样各组 `cpu.stat`，输出单核当量与整机 CPU 占比 |
@@ -94,6 +94,8 @@ python3 experiments/summarize_metrics.py data/raw_metrics.csv \
 ```
 
 百分位使用排序样本上的线性插值；`latency_probe.py` 使用 nearest-rank 法。报告必须注明所用算法，不应比较两个不同算法的 P95 而不说明。导航完成时间是每轮一个样本，应直接报告三轮值与成功/失败状态，不能把一次消息样本数写成导航重复数。
+
+汇总模板中的 `controller_output_period_error_ms` 与 `cmd_vel_output_period_error_ms` 必须分别对应 ROS graph 确认后的控制话题；`memory_peak_mib`、`platform_power_mean_w` 在目标平台缺少稳定接口时填 `NA`，不要用估算值补齐。降级触发次数与恢复时间来自控制器输出的事件日志，不能只根据最终权重反推。
 
 ## 安全与失败记录
 
