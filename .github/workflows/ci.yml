@@ -1,0 +1,85 @@
+name: Offline checks
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Compile Python sources
+        run: python3 -m compileall -q system_layer experiments tools
+
+      - name: Run system-layer tests
+        run: python3 -m unittest discover -s system_layer/tests -v
+
+      - name: Run experiment-tool tests
+        run: python3 -m unittest discover -s experiments/tests -v
+
+      - name: Validate shell scripts without changing cgroups
+        run: |
+          bash -n system_layer/cgroup/setup_groups.sh
+          bash -n system_layer/cgroup/attach_pids.sh
+          bash system_layer/cgroup/setup_groups.sh --dry-run > /tmp/cgroup-dry-run.txt
+          grep -q '/sys/fs/cgroup/go2_aios/core' /tmp/cgroup-dry-run.txt
+          grep -q 'cpu.weight' /tmp/cgroup-dry-run.txt
+          cat /tmp/cgroup-dry-run.txt
+
+      - name: Validate JSON, CSV, and deliverable signatures
+        run: |
+          python3 - <<'PY'
+          import csv
+          import json
+          from pathlib import Path
+          import zipfile
+
+          root = Path(".")
+          for path in (
+              root / "system_layer/config/task_policy.json",
+              root / "experiments/run_manifest_TEMPLATE.json",
+          ):
+              json.loads(path.read_text(encoding="utf-8"))
+
+          template = root / "experiments/experiment_records_TEMPLATE.csv"
+          with template.open(encoding="utf-8-sig", newline="") as stream:
+              rows = list(csv.reader(stream))
+          assert rows[0] == ["组别", "指标", "均值", "P95", "样本数", "备注"]
+          assert len(rows) >= 49, len(rows)
+
+          for pdf in (
+              root / "output/technical_proposal_draft_v0.1.pdf",
+              root / "output/AIOS_PPT_draft_v0.1.pdf",
+          ):
+              assert pdf.read_bytes()[:5] == b"%PDF-", pdf
+
+          pptx = root / "output/AIOS_PPT_draft_v0.1.pptx"
+          with zipfile.ZipFile(pptx) as archive:
+              slides = [
+                  name
+                  for name in archive.namelist()
+                  if name.startswith("ppt/slides/slide") and name.endswith(".xml")
+              ]
+          assert len(slides) == 12, len(slides)
+          print("Template and deliverable checks passed")
+          PY
+
+      - name: Show verification boundary
+        run: |
+          echo "CI is offline only: no sudo, cgroup write, ROS 2 runtime, or Go2 hardware."
+          echo "Target-host validation remains required."

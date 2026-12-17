@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "submission_status": "template_not_a_recorded_run",
+  "experiment_id": "",
+  "date_local": "",
+  "operator": "",
+  "group": "Baseline",
+  "run_index": 1,
+  "git_commit": "",
+  "kernel_release": "",
+  "ubuntu_version": "",
+  "ros_distro": "humble",
+  "go2_model": "Go2 EDU",
+  "host_cpu_model": "",
+  "online_cpus": null,
+  "topology_note": "",
+  "map": {
+    "path": "",
+    "sha256": ""
+  },
+  "nav2_params": {
+    "path": "src/go2_navigation2/config/nav2_params.yaml",
+    "sha256": ""
+  },
+  "route": {
+    "route_id": "",
+    "start_pose": {"x": null, "y": null, "yaw_rad": null},
+    "goal_pose": {"x": null, "y": null, "yaw_rad": null},
+    "waypoint_file": "",
+    "waypoint_sha256": ""
+  },
+  "warmup_seconds": 60,
+  "measurement_seconds": 180,
+  "baseline_conditions": {
+    "rviz_enabled": true,
+    "map_save_load_enabled": false,
+    "background_load_script": "",
+    "battery_percent_start": null
+  },
+  "artifact_paths": {
+    "latency_csv": "",
+    "cgroup_cpu_csv": "",
+    "ros_log": "",
+    "video": ""
+  },
+  "notes": ""
+}

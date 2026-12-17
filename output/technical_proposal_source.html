@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>面向 Go2 导航载荷的边缘 AIOS 资源管控层技术方案书</title>
+<style>
+  :root {
+    --ink: #18201d;
+    --muted: #52605a;
+    --green: #145c47;
+    --green-soft: #e8f0eb;
+    --coral: #c85a32;
+    --line: #cdd8d2;
+    --paper: #fbfcfa;
+  }
+  @page {
+    size: A4;
+    margin: 18mm 17mm 18mm 17mm;
+    @bottom-left {
+      content: "2026 操作系统设计赛 · 功能挑战赛道 · proj4";
+      color: #6a756f;
+      font-size: 8pt;
+    }
+    @bottom-right {
+      content: counter(page);
+      color: #145c47;
+      font-size: 9pt;
+      font-weight: 700;
+    }
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    background: var(--paper);
+  }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.65;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cover {
+    min-height: 257mm;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    border-top: 10mm solid var(--green);
+    padding: 24mm 12mm 16mm;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    right: -35mm;
+    bottom: -40mm;
+    width: 125mm;
+    height: 125mm;
+    border: 15mm solid var(--green-soft);
+    border-radius: 50%;
+    z-index: 0;
+  }
+  .cover > * {
+    position: relative;
+    z-index: 1;
+  }
+  .kicker {
+    color: var(--coral);
+    font-size: 10pt;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  h1 {
+    margin: 25mm 0 8mm;
+    max-width: 155mm;
+    font-size: 29pt;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14pt;
+    line-height: 1.45;
+  }
+  .cover-rule {
+    width: 48mm;
+    height: 2.2mm;
+    margin: 12mm 0;
+    background: var(--coral);
+  }
+  .cover-meta {
+    display: grid;
+    grid-template-columns: 35mm 1fr;
+    gap: 2.5mm 5mm;
+    margin-top: 5mm;
+    max-width: 145mm;
+    color: #34413c;
+    font-size: 10pt;
+  }
+  .cover-meta dt {
+    color: var(--green);
+    font-weight: 700;
+  }
+  .cover-meta dd {
+    margin: 0;
+  }
+  .truth-box {
+    margin-top: auto;
+    padding: 6mm 7mm;
+    border-left: 2.5mm solid var(--coral);
+    background: #f7eee9;
+    color: #432c22;
+    font-size: 9.5pt;
+    line-height: 1.6;
+  }
+  .toc {
+    page-break-after: always;
+  }
+  .toc h2 {
+    margin-top: 0;
+    break-before: auto;
+  }
+  .toc-list {
+    display: grid;
+    grid-template-columns: 15mm 1fr;
+    gap: 4mm 3mm;
+    margin-top: 10mm;
+    font-size: 12pt;
+  }
+  .toc-num {
+    color: var(--coral);
+    font-weight: 700;
+  }
+  .toc-item {
+    color: var(--ink);
+  }
+  main {
+    padding: 0;
+  }
+  h2 {
+    break-before: page;
+    margin: 0 0 6mm;
+    padding: 3mm 0 2.5mm;
+    border-bottom: 1.2mm solid var(--green);
+    color: var(--green);
+    font-size: 18pt;
+    line-height: 1.3;
+  }
+  h2.final-section {
+    break-before: auto;
+    margin-top: 10mm;
+  }
+  h3 {
+    margin: 7mm 0 2.5mm;
+    color: #223b32;
+    font-size: 12.5pt;
+    break-after: avoid;
+  }
+  p {
+    margin: 0 0 4mm;
+    text-align: left;
+    orphans: 3;
+    widows: 3;
+  }
+  ul, ol {
+    margin: 2mm 0 4mm 6mm;
+    padding-left: 5mm;
+  }
+  li {
+    margin: 1.2mm 0;
+  }
+  code {
+    padding: 0.4mm 1.2mm;
+    border-radius: 1.2mm;
+    background: var(--green-soft);
+    color: #0c4938;
+    font-family: "Cascadia Mono", "Consolas", monospace;
+    font-size: 0.91em;
+    word-break: break-word;
+  }
+  .note {
+    margin: 0 0 5mm;
+    padding: 3.5mm 4.5mm;
+    border-left: 1.4mm solid var(--coral);
+    background: #f7eee9;
+    color: #432c22;
+    font-size: 9.2pt;
+    line-height: 1.55;
+  }
+  .table-wrap {
+    margin: 3mm 0 5mm;
+    overflow: hidden;
+    break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8.4pt;
+    line-height: 1.45;
+  }
+  thead {
+    display: table-header-group;
+  }
+  th {
+    padding: 2.2mm 2mm;
+    background: var(--green);
+    color: white;
+    text-align: left;
+    vertical-align: top;
+    word-break: break-word;
+  }
+  td {
+    padding: 2.1mm 2mm;
+    border-bottom: 0.25mm solid var(--line);
+    vertical-align: top;
+    word-break: break-word;
+  }
+  tbody tr:nth-child(even) {
+    background: #f1f5f2;
+  }
+  strong {
+    color: #173a2e;
+  }
+  a {
+    color: var(--green);
+  }
+</style>
+</head>
+<body>
+  <section class="cover">
+    <div class="kicker">2026 全国大学生计算机系统能力大赛 · 功能挑战赛道</div>
+    <h1>面向 Go2 导航载荷的<br>边缘 AIOS 资源管控层</h1>
+    <div class="subtitle">技术方案书<br>待实测审阅稿 v0.1</div>
+    <div class="cover-rule"></div>
+    <dl class="cover-meta">
+      <dt>申报方向</dt><dd>麒麟软件 proj4：面向边缘智能的 AIOS 设计与优化</dd>
+      <dt>目标平台</dt><dd>Unitree Go2 EDU · Ubuntu 22.04 · ROS 2 Humble</dd>
+      <dt>项目基线</dt><dd><code>rbgyhjn/go2-nav2-amcl</code> @ <code>8a022d5</code></dd>
+      <dt>文档日期</dt><dd>2026-12-16</dd>
+    </dl>
+    <div class="truth-box">
+      <strong>审阅边界：</strong>审计基线只有 1 次提交且无系统层代码；本 fork 已首批合入候选系统层与离线测试，但尚未完成 Go2 真机验证和定量实验。轻量化推理是明确缺口。文中所有“待实测/待填”必须由目标平台原始 CSV 替换，不能作为最终实验结论提交。
+    </div>
+  </section>
+
+  <section class="toc">
+    <h2>目录</h2>
+    <div class="toc-list">
+      <div class="toc-num">01</div><div class="toc-item"><a href="#section-1">1. 项目定位与增量声明</a></div>
+<div class="toc-num">02</div><div class="toc-item"><a href="#section-2">2. 问题定义</a></div>
+<div class="toc-num">03</div><div class="toc-item"><a href="#section-3">3. 系统设计</a></div>
+<div class="toc-num">04</div><div class="toc-item"><a href="#section-4">4. 实现与关键代码说明</a></div>
+<div class="toc-num">05</div><div class="toc-item"><a href="#section-5">5. 测试与结果分析</a></div>
+<div class="toc-num">06</div><div class="toc-item"><a href="#section-6">6. 与 proj4 考核要点的逐项对应</a></div>
+<div class="toc-num">07</div><div class="toc-item"><a href="#section-7">7. 局限性与后续工作</a></div>
+    </div>
+  </section>
+
+  <main>
+    <h2 id="section-1">1. 项目定位与增量声明</h2>
+<p>本作品运行于 <code>rbgyhjn/go2-nav2-amcl</code> 的审计基线，并在 <code>Chilli-qwe/go2-nav2-amcl</code> fork 上继续开发。项目在 FishPlusDragon 的 <code>unitree-go2-slam-toolbox</code> 基础上接入 Nav2 与 AMCL，并在 Go2 EDU、Ubuntu 22.04、ROS 2 Humble 上完成建图—定位—导航工程闭环的书面记录。导航不是本作品拟申请的系统层创新；Go2 驱动、SLAM Toolbox、Nav2、AMCL、DDS 与 Ubuntu 均来自公开上游，本队 launch、参数、地图和测试文档属于导航集成。审计基线仅有一次初始化提交且无系统层代码；本 fork 首批新增 8 个提交并持续修订，已合入候选骨架与离线测试，但尚未完成目标平台验证，因此仍按“待真机验证”管理。</p>
+<p>本作品的增量是在 Linux 内核与 ROS 2 运行时之间构建边缘资源管控层，把 AMCL、控制、规划、DDS 与可视化从相互竞争的进程集合，转为可分类、绑定、观测和恢复的任务集合。核心链路以独立 cpuset 和线程级核验减少 CPU 争抢；必需任务允许有界延后；RViz、日志与地图保存等可机会性任务被降权或节流。探针观察真实时序，降级控制器依据连续窗口执行可逆动作。每种机制均须对应文件、PID/TID 回读和独立实验，未在目标平台验证的内容不写成已完成或有效。</p>
+<p>非本队来源与 AI 工具按“工具名称—使用环节—人工修改与验证”在方案书和 PPT 同时披露。仓库仅概括说明前期导航“大量借助 AI”，其工具名与会话须由参与者补录；本提交包的边界梳理、骨架、实验和文档起草使用 OpenAI Codex。正式采用前须经本队人工审阅、静态检查、离线测试和目标平台验证。答辩口径是：导航只是验证负载，新增贡献是操作系统层的资源分组、线程调度、延迟监测与可逆降级，并以基线对照量化其对实时链路稳定性的影响。</p>
+<h2 id="section-2">2. 问题定义</h2>
+<p>导航运行时，AMCL 消费扫描、里程计与 TF 并发布位姿；控制器以配置的 15 Hz 周期生成速度；规划器按目标或重规划请求计算路径。局部代价地图嵌在控制器进程内，配置为 5 Hz 更新、2 Hz 发布，全局代价地图为 1 Hz 更新和发布，速度平滑器配置为 20 Hz。Map Server、行为树、DDS、TF、驱动桥接与 RViz 共享同一主机。若非关键工作推迟 AMCL 输出、控制定时器或指令传输，便可能出现更新间隔拉长、周期抖动与恢复任务积压。仓库有导航跑通的定性记录，却无 CPU、延迟、内存和功耗数据，无法判断干扰的实际频率与幅度。</p>
+<p>仅靠 ROS 2 executor 不足。单线程执行器会因一个长回调推迟后续短回调；多线程执行器提供并发，却不自动赋予 AMCL 或控制回调操作系统实时优先级。Nav2 节点跨进程竞争 CPU，并通过 DDS/TF 交换数据，高优先级线程仍可能在锁、日志或通信线程处等待，形成优先级反转。局部代价地图又与控制器同进程，若把整个进程设为 <code>SCHED_FIFO</code>，服务与 DDS 工作也会抢占系统。因此需要 Linux 调度与 ROS 2 回调隔离、队列和流量边界协同，并以线程清单和指标验证。</p>
+<p>CPU、内存、DDS 和可视化可能相互放大：规划突发争抢核心 CPU，代价地图和粒子更新竞争带宽，大消息订阅增加发送端排队，RViz 同时消耗渲染、内存与通信资源。当前没有受控数据，上述均为待证伪假设。实验先在非核心压力下建立 Baseline，再逐级加入隔离、有限优先级与降级；只有线程归属、资源使用与链路时序一致，才把变化归因于系统层。</p>
+<h2 id="section-3">3. 系统设计</h2>
+<p>系统分为五层：Go2 传感器与设备接口；ROS 2 DDS/TF 数据流；cgroup v2 与 CPU affinity；ROS 2 executor/callback group 及资源配额；监控与可逆降级控制器。任务分为三类：<code>core</code> 包含 AMCL、控制器关键回调与短驱动桥接路径，不主动降频或丢弃控制消息；<code>essential</code> 包含全局规划、行为树、必要 TF/状态服务，允许有界延后但不得无限积压；<code>opportunistic</code> 包含 RViz、诊断、回放与地图保存，允许先降载后暂停。局部代价地图位于控制器进程内，首期不能假定已与其隔离。</p>
+<p>确认目标主机确有 8 个逻辑 CPU、所需控制器可用并完成 <code>lscpu</code> 核验后，初始令 <code>C_RT</code> 为 2 个逻辑 CPU、<code>C_OTHER</code> 为其余 6 个；当前脚本示例为 <code>C_RT=4-5</code>、<code>C_OTHER=0-3,6-7</code>，可覆盖为经拓扑核验的编号。<code>core</code> 独占 <code>C_RT</code>，<code>essential</code> 和 <code>opportunistic</code> 共享 <code>C_OTHER</code>，初始权重为 700:200:100，使三组同属父组且后两组存在真实共核竞争。所有 DDS、TF、executor、服务与派生线程均须按 PID/TID 回读；无法安全拆分时保留在对应进程组并单独分析通信竞争。</p>
+<p>首选保护基线使用 cpuset、权重、回调组隔离和流量节流，暂不使用 CPU 硬配额。仅当关键线程职责单一、临界区短且最坏执行时间可测时，才启用低优先级 <code>SCHED_FIFO</code>；<code>SCHED_DEADLINE</code> 须由实测 <code>C_i/D_i/T_i</code> 推导，不能直接把 15 Hz 当预算。权限不足、准入失败或运行异常时回退 <code>SCHED_OTHER</code> 并记录 warning。若为可机会性组设置 <code>cpu.max</code>，必须同时节流 RViz/日志、限制 <code>pids.max</code>，并监测线程数和节流时间，防止唤醒延迟引发线程膨胀。</p>
+<p>探针区分到达间隔、header 年龄与回调计算耗时：<code>amcl_pose_gap_ms</code> 是订阅端相邻到达间隔；<code>amcl_header_age_ms</code> 在同一时钟域用接收时间减消息头时间，非仿真模式不能把 wall-clock <code>stamp</code> 直接减 monotonic，它反映发布至接收年龄；只有入口/出口插桩后才报告计算耗时。Twist 无统一 header，先按 ROS graph 确认 <code>/cmd_vel_nav</code>（控制器 15 Hz 输出，名称以现场为准）与平滑/桥接 <code>/cmd_vel</code>（配置 20 Hz），分别统计周期标准差与最大偏差。实验另采 <code>cpu.stat</code>、<code>/proc/stat</code>、<code>memory.current</code>、<code>memory.events</code>、PSI、线程数、规划器事件及平台稳定提供的温度、频率和功耗；不可用的接口记 <code>NA</code>。</p>
+<p>降级控制器使用阈值滞回。共享配置中的 <code>250 ms / 180 ms</code> 是待标定初值；每个受控调用读取一个探针窗口报告，有效样本数达标且 P95 超过高阈值后，先持久化原值，再把 <code>opportunistic</code> 的 <code>cpu.weight</code> 按 0.5 缩小；连续 3 次报告不超过低水位时写回原值。第一版不停止 AMCL/<code>/cmd_vel</code>，不控制可视化转发器，也没有独立冷却计时器；调用周期由 <code>degrade_loop.py</code> 的窗口循环负责。状态文件记录阶段、原值和触发/恢复观察，stdout 输出动作结果供事件日志保存。该控制律只作用于可机会性负载，不宣称自动保障相机/控制硬实时。</p>
+<h2 id="section-4">4. 实现与关键代码说明</h2>
+<p>提交包在 <code>system_layer/</code> 下组织 cgroup、预检、调度、监测、运行时与文档。当前已通过 Python 语法检查、30 项系统层测试和 5 项实验工具测试；真机 cgroup、线程映射与实验仍待执行。</p>
+<p><code>preflight.py</code> 只读检查 Linux、cgroup、CPU、ROS 2/Nav2 与权限并输出 JSON；<code>thread_map.py</code> 导出 PID/TID、cgroup、允许 CPU 与调度证据，辅助发现 DDS/TF/executor，但不自动断言回调身份。<code>setup_groups.sh</code> 幂等创建三组并回读，默认 dry-run、须 <code>--apply</code>；<code>attach_pids.sh</code> 按显式 PID、<code>comm</code> 或命令行迁移整进程，并保留多匹配保护。</p>
+<p><code>priority_manager.py</code> 读取共享策略表；AMCL/controller 须显式传入经插桩确认的 TID，<code>--discover</code> 不猜主线程。sched API 写后回读；权限或策略失败时记录 warning，并回退 <code>SCHED_OTHER</code> 或保持原状。<code>latency_probe.py</code> 支持 <code>rclpy</code> 与离线输入，输出相邻间隔、header 年龄和控制到达周期；无插桩不称回调耗时。</p>
+<p><code>degrade_controller.py</code> 按探针报告在 P95 越限时以 0.5 比例缩小 <code>opportunistic/cpu.weight</code>，连续 3 次低水位后恢复，并以 <code>degrade_pending/restore_pending</code> 支持中断恢复。<code>degrade_loop.py</code> 按有限窗口串联探针与控制器，逐窗写事件 CSV 和子进程日志；<code>--dry-run</code> 只采集并模拟动作，不写 cgroup 或状态。状态机已过离线测试，真实根树待验证；未完成前不得改写为“已实现并验证”，并须保存命令、原始数据、参数与 SHA-256。Ubuntu CI 仅覆盖离线检查，不能替代上述真机步骤。</p>
+<h2 id="section-5">5. 测试与结果分析</h2>
+<p>实验含 Baseline、仅隔离、隔离+优先级、完整方案。主实验在导航时向 <code>C_OTHER</code> 施加固定非核心压力，四组使用相同地图、初始位姿、目标点、参数、压力源、RViz 配置与电量区间。每组至少 3 次有效重复；系统预热 5 min、ROS 栈稳定 2 min、静置 30 s 后，由脚本下发相同 <code>NavigateToPose</code> 目标。失败、接管与安全中断全部保留，不得只选最好一轮。3 次样本不用于宣称统计显著性；先列每次试验的 P50/P95/P99、任务完成时间和触发事件，再给均值与 P95。降级恢复时间、核心/非核心 CPU 占比、内存与线程数同时报告；压力参数、cgroup 回读和环境快照随原始 CSV 归档。</p>
+<p>下表仅为填数模板，不是当前结果。“AMCL 年龄”是同一时钟域中 <code>header.stamp</code> 到订阅接收的差；“AMCL 间隔”是相邻输出到达间隔；“控制偏差”按 ROS graph 分列控制器输出与平滑输出，分别相对 15 Hz、20 Hz 标称周期计算。</p>
+<div class="table-wrap"><table><thead><tr>
+<th>组别</th>
+<th>AMCL 年龄 P95（ms）</th>
+<th>AMCL 间隔 P95（ms）</th>
+<th>控制偏差峰值（ms）</th>
+<th>导航完成时间（s）</th>
+<th>规划超时/重规划</th>
+<th>降级次数</th>
+<th>核心/非核心 CPU 占比</th>
+</tr></thead><tbody>
+<tr>
+<td>Baseline</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>0</td>
+<td>待填</td>
+</tr>
+<tr>
+<td>仅隔离</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>0</td>
+<td>待填</td>
+</tr>
+<tr>
+<td>隔离+优先级</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>0</td>
+<td>待填</td>
+</tr>
+<tr>
+<td>完整方案</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+<td>待填</td>
+</tr>
+</tbody></table></div>
+<p>测试前不报告“提升”或“显著优于”。正式填数采用：“在本次 3 次重复实验的样本中，压力场景下完整方案的 AMCL 输出时间戳年龄 P95 从 Baseline 的 <code>[待实测：X] ms</code> 变为 <code>[待实测：Y] ms</code>，三次分别为 <code>[a,b,c]</code> 与 <code>[d,e,f]</code>；导航成功率为 <code>[待实测]</code>，规划器超时为 <code>[待实测]</code>。”给出定义、样本数和原始位置后才计算比例。</p>
+<p>分析先核验策略生效，再比较链路。若尾延迟降低且线程归属、CPU 与降级事件支持，可认为隔离/节流减少了争抢；若导航时间上升，应报告非核心任务让出资源的代价。若完整方案未优于 Baseline，依次排查线程漏绑、压力未落共享核、DDS 共核、FIFO 锁等待、AMCL 样本不足、时间口径混用、硬限引发线程膨胀及阈值抖振。每项结论须由回读或新增对照支持。空闲平台无差异也是有效结果；是否满足机器人安全要求只能由真实失败次数、完成率与原始时序判断。</p>
+<h2 id="section-6">6. 与 proj4 考核要点的逐项对应</h2>
+<div class="table-wrap"><table><thead><tr>
+<th>赛题原文关键词</th>
+<th>本作品对应机制与当前状态</th>
+<th>证据位置</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>轻量化推理引擎</strong></td>
+<td><strong>待实现。</strong> AMCL 不是 AI 推理。后续可选量化模型并在 RK3588/目标机测延迟、内存和功耗；当前不宣称满足。</td>
+<td>缺口记录；待新增模型与专项实验。</td>
+</tr>
+<tr>
+<td><strong>资源与任务协同调度</strong></td>
+<td>待实现并验证 cgroup、cpuset、权重、有限 RT、executor/DDS 线程核验、探针与降级；内存/功耗按平台接口观测。</td>
+<td><code>system_layer/</code>、回读、冲突矩阵、M1—M9。</td>
+</tr>
+<tr>
+<td><strong>硬件适配</strong></td>
+<td>已集成上游 Go2 驱动、DDS 与 Nav2/AMCL，并有真机闭环书面记录；系统层需证明未破坏闭环。</td>
+<td>来源表、真机录像、目标日志、地图散列。</td>
+</tr>
+</tbody></table></div>
+<h2 class="final-section" id="section-7">7. 局限性与后续工作</h2>
+<p>当前方案以静态任务分类和核集合为主，在线闭环只针对可机会性组与核心链路，尚未支持跨节点动态优先级、任务迁移或通用回调级控制。验证受单一平台、路线、RViz 配置影响；DDS 线程、多机、长时热漂移和真实能耗仍未覆盖，轻量推理与 RK3588 部署也是明确缺口。</p>
+<p>后续先补 AMCL/控制器时间戳埋点、内存/热/功耗观测与更多路线验证，再研究更完整的动态调度和安全边界；最后在目标硬件部署真实量化模型，报告精度、延迟、内存与功耗。未验证前均为假设。</p>
+  </main>
+</body>
+</html>
